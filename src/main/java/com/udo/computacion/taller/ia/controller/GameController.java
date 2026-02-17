@@ -17,74 +17,77 @@ import javax.swing.Timer;
  *
  * @author lerb
  */
+import javax.swing.*;
+import java.awt.event.*;
+
 public class GameController {
 
     private final Board board;
     private final Player human;
     private final IAPlayer ai;
     private final GameFrame frame;
+
     private boolean humanTurn = true;
+    private int humanScore = 0;
+    private int aiScore = 0;
 
     public GameController(int size) {
+
         board = new Board(size);
         human = new Player('U');
         ai = new IAPlayer('A');
 
         frame = new GameFrame(size);
         frame.getBoardPanel().setBoard(board);
-        frame.getBoardPanel().setBoardListener(new MouseHandler());
+        frame.getBoardPanel().addMouseListener(new MouseHandler());
+
         frame.setVisible(true);
     }
 
-    private void processHumanMove(int row, int col, Move.Type type) {
-    boolean completed;
-
-    if (type == Move.Type.HORIZONTAL) {
-        completed = board.placeHorizontal(row, col, human.getId());
-    } else {
-        completed = board.placeVertical(row, col, human.getId());
+    private boolean isGameOver() {
+        int totalSquares = (board.getSize() - 1) * (board.getSize() - 1);
+        return humanScore + aiScore == totalSquares;
     }
 
-    frame.repaint();
+    private void showWinner() {
 
-    if (!completed) {
-        humanTurn = false;
-        frame.getTurnLabel().setText("Turno: IA");
+        String message;
 
-        // ⏳ Esperar 2 segundos antes de mover la IA
-        Timer timer = new Timer(2000, e -> {
-            ((Timer) e.getSource()).stop();
-            processIAMove();
-        });
-        timer.setRepeats(false);
-        timer.start();
+        if (humanScore > aiScore)
+            message = "¡Ganaste! 🎉\n" + humanScore + " - " + aiScore;
+        else if (aiScore > humanScore)
+            message = "La IA ganó 🤖\n" + humanScore + " - " + aiScore;
+        else
+            message = "Empate 😮\n" + humanScore + " - " + aiScore;
+
+        JOptionPane.showMessageDialog(frame, message);
     }
-}
-
 
     private void processIAMove() {
-        if (humanTurn) {
-            return;
-        }
+
+        if (humanTurn) return;
 
         Move move = ai.chooseMove(board);
+        if (move == null) return;
 
-        if (move == null) {
-            return;
-        }
+        int completed = (move.TYPE == Move.Type.HORIZONTAL)
+                ? board.placeHorizontal(move.row, move.col, ai.getId())
+                : board.placeVertical(move.row, move.col, ai.getId());
 
-        boolean completed;
-
-        if (move.TYPE == Move.Type.HORIZONTAL) {
-            completed = board.placeHorizontal(move.row, move.col, ai.getId());
-        } else {
-            completed = board.placeVertical(move.row, move.col, ai.getId());
-        }
+        if (completed > 0) aiScore += completed;
 
         frame.repaint();
 
-        if (completed) {
-            processIAMove(); // juega otra vez si completó cuadro
+        if (isGameOver()) {
+            showWinner();
+            return;
+        }
+
+        if (completed > 0) {
+            new Timer(2000, e -> {
+                ((Timer)e.getSource()).stop();
+                processIAMove();
+            }).start();
         } else {
             humanTurn = true;
             frame.getTurnLabel().setText("Turno: Humano");
@@ -95,9 +98,8 @@ public class GameController {
 
         @Override
         public void mouseClicked(MouseEvent e) {
-            if (!humanTurn) {
-                return;
-            }
+
+            if (!humanTurn) return;
 
             int size = board.getSize();
             int spacing = frame.getBoardPanel().getWidth() / size;
@@ -105,14 +107,39 @@ public class GameController {
             int x = e.getX();
             int y = e.getY();
 
+            char[][] h = board.getHorizontal();
+            char[][] v = board.getVertical();
+
             for (int r = 0; r < size; r++) {
                 for (int c = 0; c < size - 1; c++) {
+
                     int px = c * spacing;
                     int py = r * spacing;
 
-                    if (Math.abs(y - py) < 10 && Math.abs(x - (px + spacing / 2)) < spacing / 2) {
-                        if (!board.getHorizontal()[r][c]) {
-                            processHumanMove(r, c, Move.Type.HORIZONTAL);
+                    if (Math.abs(y - py) < 10 &&
+                        Math.abs(x - (px + spacing / 2)) < spacing / 2) {
+
+                        if (h[r][c] == '\0') {
+
+                            int completed = board.placeHorizontal(r, c, human.getId());
+                            if (completed > 0) humanScore += completed;
+
+                            frame.repaint();
+
+                            if (isGameOver()) {
+                                showWinner();
+                                return;
+                            }
+
+                            if (completed == 0) {
+                                humanTurn = false;
+                                frame.getTurnLabel().setText("Turno: IA");
+
+                                new Timer(2000, ev -> {
+                                    ((Timer)ev.getSource()).stop();
+                                    processIAMove();
+                                }).start();
+                            }
                             return;
                         }
                     }
@@ -121,18 +148,39 @@ public class GameController {
 
             for (int r = 0; r < size - 1; r++) {
                 for (int c = 0; c < size; c++) {
+
                     int px = c * spacing;
                     int py = r * spacing;
 
-                    if (Math.abs(x - px) < 10 && Math.abs(y - (py + spacing / 2)) < spacing / 2) {
-                        if (!board.getVertical()[r][c]) {
-                            processHumanMove(r, c, Move.Type.VERTICAL);
+                    if (Math.abs(x - px) < 10 &&
+                        Math.abs(y - (py + spacing / 2)) < spacing / 2) {
+
+                        if (v[r][c] == '\0') {
+
+                            int completed = board.placeVertical(r, c, human.getId());
+                            if (completed > 0) humanScore += completed;
+
+                            frame.repaint();
+
+                            if (isGameOver()) {
+                                showWinner();
+                                return;
+                            }
+
+                            if (completed == 0) {
+                                humanTurn = false;
+                                frame.getTurnLabel().setText("Turno: IA");
+
+                                new Timer(2000, ev -> {
+                                    ((Timer)ev.getSource()).stop();
+                                    processIAMove();
+                                }).start();
+                            }
                             return;
                         }
                     }
                 }
             }
-
         }
     }
 }

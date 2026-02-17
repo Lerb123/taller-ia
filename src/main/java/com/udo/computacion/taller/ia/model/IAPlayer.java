@@ -10,31 +10,31 @@ public class IAPlayer extends Player {
     }
 
     public Move chooseMove(Board board) {
-        List safeMoves = new ArrayList<>();
 
-        boolean[][] h = board.getHorizontal();
-        boolean[][] v = board.getVertical();
+        char[][] h = board.getHorizontal();
+        char[][] v = board.getVertical();
         int size = board.getSize();
 
-        // Buscar jugadas que completen un cuadrado
+        // Buscar jugada que complete cuadro
         for (int r = 0; r < size - 1; r++) {
             for (int c = 0; c < size - 1; c++) {
+
                 int missing = 0;
                 Move candidate = null;
 
-                if (!h[r][c]) {
+                if (h[r][c] == '\0') {
                     missing++;
                     candidate = new Move(r, c, Move.Type.HORIZONTAL);
                 }
-                if (!h[r + 1][c]) {
+                if (h[r + 1][c] == '\0') {
                     missing++;
                     candidate = new Move(r + 1, c, Move.Type.HORIZONTAL);
                 }
-                if (!v[r][c]) {
+                if (v[r][c] == '\0') {
                     missing++;
                     candidate = new Move(r, c, Move.Type.VERTICAL);
                 }
-                if (!v[r][c + 1]) {
+                if (v[r][c + 1] == '\0') {
                     missing++;
                     candidate = new Move(r, c + 1, Move.Type.VERTICAL);
                 }
@@ -45,10 +45,10 @@ public class IAPlayer extends Player {
             }
         }
 
-        // Si no hay jugadas ganadoras, elegir la primera segura
+        // Si no hay jugada ganadora, elegir primera libre
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size - 1; c++) {
-                if (!h[r][c]) {
+                if (h[r][c] == '\0') {
                     return new Move(r, c, Move.Type.HORIZONTAL);
                 }
             }
@@ -56,7 +56,7 @@ public class IAPlayer extends Player {
 
         for (int r = 0; r < size - 1; r++) {
             for (int c = 0; c < size; c++) {
-                if (!v[r][c]) {
+                if (v[r][c] == '\0') {
                     return new Move(r, c, Move.Type.VERTICAL);
                 }
             }

@@ -5,8 +5,7 @@ public class Move {
     public enum Type {
         HORIZONTAL, VERTICAL
     }
-    
-    
+
     public final int row;
     public final int col;
     public final Type TYPE;
@@ -17,3 +16,4 @@ public class Move {
         this.TYPE = type;
     }
 }
+
