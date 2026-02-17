@@ -1,0 +1,10 @@
+com\udo\computacion\taller\ia\controller\GameController.class
+com\udo\computacion\taller\ia\view\BoardPanel.class
+com\udo\computacion\taller\ia\controller\GameController$MouseHandler.class
+com\udo\computacion\taller\ia\model\Player.class
+com\udo\computacion\taller\ia\TallerIa.class
+com\udo\computacion\taller\ia\model\IAPlayer.class
+com\udo\computacion\taller\ia\model\Move$Type.class
+com\udo\computacion\taller\ia\model\Board.class
+com\udo\computacion\taller\ia\model\Move.class
+com\udo\computacion\taller\ia\view\GameFrame.class
