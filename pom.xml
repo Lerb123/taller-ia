@@ -10,4 +10,20 @@
         <maven.compiler.release>21</maven.compiler.release>
         <exec.mainClass>com.udo.computacion.taller.ia.TallerIa</exec.mainClass>
     </properties>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <mainClass>com.udo.computacion.taller.ia.TallerIa</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
